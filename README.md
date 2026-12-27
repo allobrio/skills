@@ -32,6 +32,16 @@ npx skills update allobrio-integration
 | Webphone | Add browser calling with a dedicated extension key. Disconnect when the user switches companies. |
 | Webhooks | Verify the signature on the raw request body and test duplicate, stale and altered deliveries. |
 
+## Check a CRM integration
+
+Use a test tenant and fictional contacts. Start with the [English acceptance checklist](https://allobrio.com/en/guides/integrate-telephony-into-an-internal-crm#checklist) or [grille de recette en français](https://allobrio.com/fr/guides/integrer-la-telephonie-dans-un-crm-interne#checklist). Each CSV contains twelve scenarios, expected outcomes and fields for the reviewer’s observations.
+
+| What to try | What to verify | Walkthrough |
+| --- | --- | --- |
+| Type in a case note when incoming controls appear. | Enter stays in the note, Tab reaches Answer and focus returns after hang-up. The exercise needs no microphone. | [English](https://allobrio.com/en/blog/design-a-keyboard-accessible-webphone#keyboard) · [Français](https://allobrio.com/fr/blog/concevoir-un-telephone-utilisable-au-clavier#keyboard) |
+| Investigate silence during an authorised audio test. | Compare packet counts on the same track and check playback separately. A rising count alone cannot establish that the caller is audible. | [English](https://allobrio.com/en/blog/why-can-a-ringing-webphone-have-silent-audio) · [Français](https://allobrio.com/fr/blog/pourquoi-un-appel-sonne-sans-produire-de-son) |
+| Plan channel capacity for shared shifts. | Run the sample CSV locally in your browser. The four occupancy intervals peak at three channels. A hypothetical 20% reserve gives four. | [English](https://allobrio.com/en/blog/how-many-call-channels-does-my-team-need#csv) · [Français](https://allobrio.com/fr/blog/combien-de-canaux-pour-mon-equipe#csv) |
+
 ## Before going live
 
 - Store API keys on your server. Resolve the company and extension from an authorized session. Never paste secrets into a prompt, source file or issue.

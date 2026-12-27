@@ -14,6 +14,16 @@ Respond in the user’s language. Identify how the project handles server reques
 
 Consult the [developer guide](https://allobrio.com/developers) and [public OpenAPI specification](https://allobrio.com/developers/openapi.json) as needed, without sending a key. Check the operation’s parameters, schemas and `x-scope`. Explain any missing capabilities. REST v1 does not support campaigns, automatic callbacks or outbound dialing. Use the SDK to place calls from a browser.
 
+## Pick a worked example
+
+Use the bundled specification for the contract. These public walkthroughs help the team reproduce one integration scenario and check the result.
+
+- Connect a custom CRM, from a contact record to a call log — [English](https://allobrio.com/en/guides/integrate-telephony-into-an-internal-crm) · [Français](https://allobrio.com/fr/guides/integrer-la-telephonie-dans-un-crm-interne)
+- Add a JavaScript click-to-call button with the webphone SDK — [English](https://allobrio.com/en/tutorials/build-a-javascript-click-to-call-button) · [Français](https://allobrio.com/fr/tutoriels/ajouter-un-bouton-d-appel-en-javascript)
+- Sync call records in Node.js without duplicate activities — [English](https://allobrio.com/en/tutorials/sync-call-records-without-duplicates-in-node-js) · [Français](https://allobrio.com/fr/tutoriels/synchroniser-les-appels-sans-doublons-avec-node-js)
+- Keep customers separate when embedding telephony in a SaaS product — [English](https://allobrio.com/en/guides/add-embedded-telephony-to-a-saas-product) · [Français](https://allobrio.com/fr/guides/ajouter-la-telephonie-a-un-logiciel-saas)
+- Size a shared channel pool with a local CSV calculation and sample intervals — [English](https://allobrio.com/en/blog/how-many-call-channels-does-my-team-need) · [Français](https://allobrio.com/fr/blog/combien-de-canaux-pour-mon-equipe)
+
 ## Start with the deployment and role
 
 Read [the bundled contract](references/openapi.json) for the selected method and path, including parameters, requestBody, responses, security and x-scope. With a single-file install use https://allobrio.com/skills/allobrio-integration/references/openapi.json. Before targeting production compare with https://allobrio.com/developers/openapi.json without credentials. Live schemas and permissions take precedence. For a missing operation implement against mocks behind a disabled feature flag, identify the gap and never claim live support. Refresh stale installations with `npx skills update allobrio-integration`.
