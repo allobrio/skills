@@ -1,5 +1,578 @@
 # publisher
 
+## PATCH /publisher/customers/{customerId}
+
+Modifier les canaux attribués avec prorata Stripe · `publisher:manage`
+
+```json
+{
+  "summary": "Modifier les canaux attribués avec prorata Stripe",
+  "x-scope": "publisher:manage",
+  "parameters": [
+    {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+      }
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "expectedChannels": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "channels": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          "required": [
+            "expectedChannels",
+            "channels"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Succès",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "externalId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{1,100}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "channels": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "externalId",
+              "name",
+              "createdAt",
+              "channels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Requête invalide",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Clé absente ou invalide",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "402": {
+      "description": "SUBSCRIPTION_REQUIRED ou PAYMENT_REQUIRED. Vérifiez la facturation de l’éditeur."
+    },
+    "403": {
+      "description": "Accès refusé",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "Ressource introuvable",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "409": {
+      "description": "CHANNEL_LIMIT_REACHED, ALLOCATION_PENDING, ALLOCATION_REJECTED, STALE_ALLOCATION ou EXTERNAL_ID_CONFLICT. Relisez le client avant toute nouvelle demande."
+    },
+    "412": {
+      "description": "La configuration a changé",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "413": {
+      "description": "Fichier trop volumineux",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "422": {
+      "description": "Valeur incompatible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "428": {
+      "description": "En-tête If-Match requis",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "429": {
+      "description": "Limite de débit",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "502": {
+      "description": "Téléphonie indisponible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "Service indisponible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## GET /publisher/customers/{customerId}
+
+Consulter une entreprise · `publisher:manage`
+
+```json
+{
+  "summary": "Consulter une entreprise",
+  "x-scope": "publisher:manage",
+  "parameters": [
+    {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Succès",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "externalId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]{1,100}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "channels": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "externalId",
+              "name",
+              "createdAt",
+              "channels"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Requête invalide",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Clé absente ou invalide",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "403": {
+      "description": "Accès refusé",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "Ressource introuvable",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "409": {
+      "description": "Conflit de ressource ou limite atteinte",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "412": {
+      "description": "La configuration a changé",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "413": {
+      "description": "Fichier trop volumineux",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "422": {
+      "description": "Valeur incompatible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "428": {
+      "description": "En-tête If-Match requis",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "429": {
+      "description": "Limite de débit",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "502": {
+      "description": "Téléphonie indisponible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "Service indisponible",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
 ## GET /publisher/customers
 
 Entreprises gérées · `publisher:manage`
@@ -364,7 +937,7 @@ Créer une entreprise avec sa référence CRM · `publisher:manage`
             },
             "channels": {
               "type": "integer",
-              "minimum": 1,
+              "minimum": 0,
               "maximum": 65535
             }
           },
@@ -492,284 +1065,8 @@ Créer une entreprise avec sa référence CRM · `publisher:manage`
         }
       }
     },
-    "403": {
-      "description": "Accès refusé",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "404": {
-      "description": "Ressource introuvable",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "409": {
-      "description": "Conflit de ressource ou limite atteinte",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "412": {
-      "description": "La configuration a changé",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "413": {
-      "description": "Fichier trop volumineux",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "422": {
-      "description": "Valeur incompatible",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "428": {
-      "description": "En-tête If-Match requis",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "429": {
-      "description": "Limite de débit",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "502": {
-      "description": "Téléphonie indisponible",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "503": {
-      "description": "Service indisponible",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-## GET /publisher/customers/{customerId}
-
-Consulter une entreprise · `publisher:manage`
-
-```json
-{
-  "summary": "Consulter une entreprise",
-  "x-scope": "publisher:manage",
-  "parameters": [
-    {
-      "name": "customerId",
-      "in": "path",
-      "required": true,
-      "schema": {
-        "type": "string",
-        "pattern": "^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
-      }
-    }
-  ],
-  "responses": {
-    "200": {
-      "description": "Succès",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "externalId": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9._-]{1,100}$"
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 100,
-                "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
-              },
-              "createdAt": {
-                "type": "string"
-              },
-              "channels": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "id",
-              "externalId",
-              "name",
-              "createdAt",
-              "channels"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    "400": {
-      "description": "Requête invalide",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "401": {
-      "description": "Clé absente ou invalide",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
+    "402": {
+      "description": "SUBSCRIPTION_REQUIRED ou PAYMENT_REQUIRED. Vérifiez la facturation de l’éditeur."
     },
     "403": {
       "description": "Accès refusé",
@@ -808,22 +1105,7 @@ Consulter une entreprise · `publisher:manage`
       }
     },
     "409": {
-      "description": "Conflit de ressource ou limite atteinte",
-      "content": {
-        "application/json": {
-          "schema": {
-            "type": "object",
-            "required": [
-              "error"
-            ],
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
+      "description": "CHANNEL_LIMIT_REACHED, ALLOCATION_PENDING, ALLOCATION_REJECTED, STALE_ALLOCATION ou EXTERNAL_ID_CONFLICT. Relisez le client avant toute nouvelle demande."
     },
     "412": {
       "description": "La configuration a changé",

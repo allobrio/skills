@@ -134,9 +134,10 @@ Use the base URL `https://api.allobrio.com/v1` with the relative paths below. Us
 | `GET /account` | `account:read` | Consulter les paramètres du compte |
 | `PATCH /account` | `account:write` | Modifier le fuseau horaire du compte |
 | `POST /extensions/{exten}/credentials/rotate` | `extensions:rotate` | Renouveler les accès SIP du poste |
+| `PATCH /publisher/customers/{customerId}` | `publisher:manage` | Modifier les canaux attribués avec prorata Stripe |
+| `GET /publisher/customers/{customerId}` | `publisher:manage` | Consulter une entreprise |
 | `GET /publisher/customers` | `publisher:manage` | Entreprises gérées |
 | `POST /publisher/customers` | `publisher:manage` | Créer une entreprise avec sa référence CRM |
-| `GET /publisher/customers/{customerId}` | `publisher:manage` | Consulter une entreprise |
 | `GET /publisher/customers/{customerId}/keys` | `publisher:manage` | Liste · clés de l’entreprise |
 | `POST /publisher/customers/{customerId}/keys` | `publisher:manage` | Création · clés de l’entreprise |
 | `DELETE /publisher/customers/{customerId}/keys/{keyId}` | `publisher:manage` | Révocation · clés de l’entreprise |
@@ -151,7 +152,7 @@ Use the base URL `https://api.allobrio.com/v1` with the relative paths below. Us
 
 Only enabled publishers use a dedicated `publisher:manage` key. Create the company with `POST /publisher/customers` and a JSON object containing `name` and a stable `externalId`. Store the returned customer ID. A replay returns the same company when both values match. An ambiguous provisioning error needs reconciliation. Never switch the external ID to force a retry. Use `POST /publisher/customers/{customerId}/keys` with `name` and an array of `scopes`. The response contains a one-time `token` for the customer server. Keep it secret. Derive the customer from the authenticated session on the server. Direct customers start with their own server key.
 
-Use an immutable externalId (1–100 ASCII letters, digits, dot, underscore or hyphen). Specify channels (1–65535, default 4). Reserve from the shared pool, accounting for pending allocations. Inspect the returned channels on replay. Existing allocations are managed in the publisher console. Do not retry creation to resize or invent a PATCH route.
+Use an immutable externalId (1–100 ASCII letters, digits, dot, underscore or hyphen). Specify channels (0–65535, default 4). Subscribe in Billing first. Stripe bills the aggregate assigned count (standard €159/month including 10 channels). Resize with PATCH /publisher/customers/{customerId} and {"expectedChannels":4,"channels":6}. Send absolute counts, 0–65535. Zero blocks calls. Increases are prorated before activation and reductions credited after confirmation. A 402 requires subscription or payment. On 409 STALE_ALLOCATION read the customer again.
 
 Example sequence using a server-only JSON helper that rejects redirects and non-2xx responses. Bind the tenant and publisher from a trusted session. Run key issuance only once under a tenant lock after persisting the company mapping.
 
@@ -166,7 +167,7 @@ await vault.store(customer.id, issued.id, issued.token)
 await api(issued.token, "GET", "/extensions?page=1&perPage=1")
 ```
 
-- 409 CHANNEL_LIMIT_REACHED: review pool usage and reservations. ALLOCATION_PENDING: reconcile the pending allocation. EXTERNAL_ID_CONFLICT: compare the stored name and reference before proceeding. On 502 ACCOUNT_PROVISIONING_UNCONFIRMED or timeout, reconcile via the paginated customer list and support before retrying.
+- 409 CHANNEL_LIMIT_REACHED: check the optional publisher cap and 65535 technical maximum. ALLOCATION_PENDING: reconcile the pending allocation. EXTERNAL_ID_CONFLICT: compare the stored name and reference before proceeding. On 502 ACCOUNT_PROVISIONING_UNCONFIRMED or timeout, reconcile via the paginated customer list and support before retrying.
 - Never delegate publisher:manage or webphone:credentials through customer key creation. For rotation issue a replacement, verify a scoped read, switch the vault pointer, then revoke the old key by ID. If the response is lost, list keys and reconcile before reissuing. Tokens cannot be retrieved again.
 - Test two tenants with identical extension numbers. Deny cross-tenant key listing, audio reads and webhook routing. Simulate a lost creation response and vault failure. Confirm no duplicate company or untracked active key remains.
 
